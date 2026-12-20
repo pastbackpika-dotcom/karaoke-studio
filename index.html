@@ -169,7 +169,13 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     <button id="monBtn" aria-pressed="false">ฟังเสียงตัวเอง</button>
    </div>
    <label class="sl" style="display:block">ฟังเพลงผ่าน
-    <select id="outMode" style="width:100%;margin-top:4px"><option value="hp">หูฟังแบบมีสาย (เสียงดีสุด ดีเลย์น้อย)</option><option value="spk">ลำโพงเครื่องหรือหูฟังบลูทูธ (ปิดฟังเสียงตัวเองเพื่อกันหวีด)</option></select></label>
+    <select id="outMode" style="width:100%;margin-top:4px"><option value="hp">หูฟังแบบมีสาย (เสียงดีสุด ดีเลย์น้อย)</option><option value="spk">ลำโพงเครื่องหรือหูฟังบลูทูธ (ปิดฟังเสียงตัวเองเพื่อกันหวีด)</option><option value="pa">เครื่องเสียง/มิกเซอร์ (ฟังเสียงร้องที่แต่งแล้วผ่านลำโพงใหญ่)</option></select></label>
+   <label class="sl" style="display:block">ไมค์หรือออดิโออินเทอร์เฟซ
+    <select id="inDev" style="width:100%;margin-top:4px"><option value="">ค่าเริ่มต้นของเครื่อง</option></select></label>
+   <label class="sl" style="display:block">ช่องที่เสียบไมค์
+    <select id="inCh" style="width:100%;margin-top:4px"><option value="mix">รวมทุกช่อง (ไมค์ทั่วไป)</option><option value="0">ช่อง 1 / ซ้าย</option><option value="1">ช่อง 2 / ขวา</option></select></label>
+   <label class="sl hide" id="outDevL">ส่งเสียงร้องออกที่
+    <select id="outDev" style="width:100%;margin-top:4px"><option value="">ค่าเริ่มต้นของเครื่อง</option></select></label>
    <p class="note hide" id="fbMsg" style="color:var(--warn)"></p>
    <p class="note" id="lat">ใช้หูฟังแบบมีสาย เพื่อไม่ให้เสียงหอนและดีเลย์น้อย หูฟังบลูทูธจะทำให้เสียงช้ากว่าปากราว 0.1 ถึง 0.3 วินาที</p>
    <div class="meters">
@@ -178,7 +184,8 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     <div class="meter"><span>ออก</span><div class="mbar"><b id="mOut"></b><s id="pOut"></s></div><span id="vOut">-∞</span></div>
    </div>
    <h3>อัดเสียง</h3>
-   <label class="tog"><input type="checkbox" id="recTr" checked> อัดรวมเพลงจากไฟล์ด้วย (เสียงจาก YouTube อัดไม่ได้)</label>
+   <label class="tog"><input type="checkbox" id="recTr" checked> อัดรวมเพลงจากไฟล์ด้วย</label>
+   <label class="tog hide" id="recTabL"><input type="checkbox" id="recTab"> อัดเสียงเพลง YouTube รวมด้วย (Chrome หรือ Edge บนคอม)</label>
    <div class="row">
     <button class="rec" id="recBtn" disabled>เริ่มอัด</button>
     <button id="recSave" disabled>บันทึกไฟล์ที่อัด</button>
@@ -186,7 +193,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
    </div>
    <p class="note" id="recMsg"></p>
    <audio id="recPlay" controls class="hide" style="width:100%;margin-top:6px"></audio>
-   <p class="note">หน้าเว็บอัดเสียงจากคลิป YouTube ไม่ได้ ไฟล์ที่อัดจะมีแค่เสียงร้อง ถ้าอยากได้ทั้งเพลง ใช้ไฟล์เพลงในแท็บ "ไฟล์เพลงของฉัน" หรือใช้การบันทึกหน้าจอของ iPhone ตอนร้อง</p>
+   <p class="note" id="recNote">บน iPhone หน้าเว็บอัดเสียงจากคลิป YouTube ไม่ได้ ไฟล์ที่อัดจะมีแค่เสียงร้อง ใช้ไฟล์เพลงในแท็บ "ไฟล์เพลงของฉัน" หรือการบันทึกหน้าจอแทน บนคอมที่ใช้ Chrome หรือ Edge ติ๊ก "อัดเสียงเพลง YouTube รวมด้วย" แล้วตอนกดอัดให้เลือกแท็บนี้และเปิด "แชร์เสียงแท็บ"</p>
   </div>
  </div>
 </section>
@@ -245,6 +252,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
   <p><b>เริ่มร้องสด</b> เลือกว่าฟังเพลงผ่านหูฟังหรือลำโพง กดเปิดไมค์แล้วอนุญาตให้ใช้ไมค์ เลือกพรีเซ็ต แล้วเปิดเพลงจาก YouTube หรือไฟล์ของคุณ</p>
   <p><b>EQ กับเอฟเฟกต์มีผลกับอะไร</b> ทุกอย่างแต่งเสียงร้องจากไมค์ เสียงคลิป YouTube ปรับได้แค่ความดัง ส่วนเพลงจากไฟล์ปรับ EQ และตัดเสียงร้องต้นฉบับได้</p>
   <p><b>เคล็ดลับให้เสียงเหมือนนักร้อง</b> ตั้งเกนให้มิเตอร์เข้าแตะช่วงเหลืองตอนร้องดังสุด คอมเพรสให้ลดเสียงราว 3 ถึง 6 dB เพิ่มย่าน 3 ถึง 5 kHz ให้เสียงชัด ตัดย่าน 200 ถึง 400 Hz ถ้าเสียงอู้ แล้วใส่รีเวิร์บพอให้รู้สึกว่าอยู่ในห้อง</p>
+  <p><b>ใช้กับคอมและเครื่องเสียง</b> ใช้ Chrome หรือ Edge เลือกออดิโออินเทอร์เฟซในช่องไมค์ เลือกช่องที่เสียบไมค์ แล้วเลือก "เครื่องเสียง/มิกเซอร์" ปิดเอฟเฟกต์ที่มิกเซอร์ไว้ เพราะหน้านี้ใส่ให้แล้ว แต่ละเครื่องจำค่าที่ตั้งไว้เอง คีย์ค้นหาต้องใส่ครั้งแรกในแต่ละเครื่อง</p>
   <p><b>มีเสียงหวีด</b> เกิดจากไมค์รับเสียงจากลำโพงวนกลับเข้าไป เลือก "ลำโพงเครื่องหรือหูฟังบลูทูธ" แล้วปิด "ฟังเสียงตัวเอง" ไฟล์ที่อัดยังได้เสียงร้องที่แต่งแล้วครบ หน้านี้จะปิดการฟังเสียงตัวเองและกรองความถี่ที่หวีดให้เองเมื่อตรวจพบ</p>
   <p><b>ไม่มีเสียงออก</b> ตรวจว่าเปิด "ฟังเสียงตัวเอง" และสวิตช์เงียบของเครื่องไม่ได้เปิดอยู่ บน iPhone เสียงจะดังเมื่อแตะปุ่มในหน้านี้ก่อน</p>
  </div>
@@ -370,17 +378,22 @@ function ensureAC(){if(AC){if(AC.state==='suspended')AC.resume();return AC}
  monG=AC.createGain();V.out.connect(monG);monG.connect(AC.destination);monG.gain.value=$('monBtn').getAttribute('aria-pressed')==='true'?1:0;
  T.out.connect(AC.destination);
  try{recDest=AC.createMediaStreamDestination();V.out.connect(recDest);if($('recTr').checked)T.out.connect(recDest)}catch(e){recDest=null}
- V.grA=true;loop();return AC}
+ V.grA=true;if(DEV.out&&AC.setSinkId)AC.setSinkId(DEV.out).catch(()=>{});loop();return AC}
 
 /* ---------- mic ---------- */
-let micStream=null,micSrc=null;
+let micStream=null,micSrc=null,micPick=null;
 async function startMic(){ensureAC();
  if(micStream){stopMic();return}
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
-  const spk=$('outMode').value==='spk';if(spk)setMon(false);
-  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,latency:0,channelCount:1}});
-  micSrc=AC.createMediaStreamSource(micStream);micSrc.connect(V.in);
+  const spk=$('outMode').value==='spk';if(spk)setMon(false);else if(!micStream&&!monTouched)setMon(true);
+  const dv=$('inDev').value,chs=$('inCh').value;
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:dv?{exact:dv}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,latency:0,channelCount:chs==='mix'?1:{ideal:2},sampleRate:{ideal:48000}}});
+  micSrc=AC.createMediaStreamSource(micStream);
+  if(chs==='mix'){micPick=AC.createGain();micPick.channelCount=1;micPick.channelCountMode='explicit';micPick.channelInterpretation='speakers';micSrc.connect(micPick)}
+  else{const n=micStream.getAudioTracks()[0]?.getSettings?.().channelCount||2;micPick=AC.createChannelSplitter(Math.max(2,n));micSrc.connect(micPick)}
+  if(chs==='mix')micPick.connect(V.in);else micPick.connect(V.in,Math.min(+chs,micPick.numberOfOutputs-1));
+  fillDevices();
   chip('chMic','on','ไมค์: เปิดอยู่');$('micBtn').textContent='ปิดไมค์';$('recBtn').disabled=!recDest||!window.MediaRecorder;
   const L=((AC.baseLatency||0)+(AC.outputLatency||0))*1000;
   $('lat').textContent=(L>0?'ดีเลย์ของระบบเสียงประมาณ '+Math.round(L)+' ms. ':'')+'ใช้หูฟังแบบมีสายเพื่อไม่ให้เสียงหอน หูฟังบลูทูธจะช้ากว่าปากราว 0.1 ถึง 0.3 วินาที';
@@ -388,7 +401,7 @@ async function startMic(){ensureAC();
   $('lat').textContent='เปิดไมค์ไม่ได้ ถ้าเปิดในแอป Claude ระบบไม่อนุญาตให้ใช้ไมค์ ใช้โหมดสตูดิโอด้านล่างแทน หรือถ้าเป็นเบราว์เซอร์ ให้อนุญาตไมค์ในการตั้งค่าเว็บไซต์';
   showSandbox()}
 }
-function stopMic(){micStream?.getTracks().forEach(t=>t.stop());micSrc?.disconnect();micStream=null;micSrc=null;chip('chMic','','ไมค์: ปิด');$('micBtn').textContent='เปิดไมค์';if(!rec)$('recBtn').disabled=true}
+function stopMic(){micStream?.getTracks().forEach(t=>t.stop());micSrc?.disconnect();micPick?.disconnect();micStream=null;micSrc=null;micPick=null;chip('chMic','','ไมค์: ปิด');$('micBtn').textContent='เปิดไมค์';if(!rec)$('recBtn').disabled=true}
 function chip(id,cls,txt){const e=$(id);e.className='chip '+cls;e.lastChild.textContent=txt}
 let ytOk=null,micTried=false;
 function showSandbox(){if(ytOk===false)$('sandbox').classList.remove('hide')}
@@ -587,11 +600,19 @@ async function saveFile(name,blob,msgEl){
 /* ---------- live recording ---------- */
 let rec=null,recChunks=[],recBlob=null,recStart=0,recTimer=0;
 $('recTr').onchange=()=>{if(!T||!recDest)return;try{if($('recTr').checked)T.out.connect(recDest);else T.out.disconnect(recDest)}catch(e){}};
-$('recBtn').onclick=()=>{if(rec){rec.stop();return}
+let tabStream=null,tabSrc=null,tabWired=null;
+function unwireTab(){if(!tabWired)return;try{tabSrc.disconnect()}catch(e){}tabStream.getTracks().forEach(t=>t.stop());
+ try{if(tabWired.v)V.out.connect(recDest);if(tabWired.t)T.out.connect(recDest)}catch(e){}tabStream=tabSrc=tabWired=null}
+$('recBtn').onclick=async()=>{if(rec){rec.stop();return}
+ if($('recTab').checked&&!$('recTabL').classList.contains('hide')){
+  try{tabStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,suppressLocalAudioPlayback:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}catch(e){$('recMsg').textContent='ยกเลิกการเลือกแท็บ จึงยังไม่ได้เริ่มอัด';return}
+  const at=tabStream.getAudioTracks();if(!at.length){tabStream.getTracks().forEach(t=>t.stop());tabStream=null;$('recMsg').textContent='ไม่ได้เสียงจากแท็บ ตอนเลือกแท็บนี้ให้เปิด "แชร์เสียงแท็บ" ด้วย';return}
+  tabSrc=AC.createMediaStreamSource(new MediaStream(at));const monOn=$('monBtn').getAttribute('aria-pressed')==='true';
+  tabWired={v:monOn,t:$('recTr').checked};try{if(monOn)V.out.disconnect(recDest);if(tabWired.t)T.out.disconnect(recDest)}catch(e){}tabSrc.connect(recDest)}
  const types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported?.(t))||'';
  try{rec=new MediaRecorder(recDest.stream,mt?{mimeType:mt,audioBitsPerSecond:192000}:undefined)}catch(e){$('recMsg').textContent='เครื่องนี้อัดเสียงไม่ได้';rec=null;return}
  recChunks=[];rec.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
- rec.onstop=()=>{recBlob=new Blob(recChunks,{type:rec.mimeType||mt});rec=null;clearInterval(recTimer);$('recBtn').textContent='เริ่มอัด';$('recSave').disabled=false;$('recMsg').textContent='อัดเสร็จแล้ว กดฟังหรือบันทึกไฟล์ได้เลย';const ap=$('recPlay');try{ap.src=URL.createObjectURL(recBlob);ap.classList.remove('hide')}catch(e){}};
+ rec.onstop=()=>{unwireTab();recBlob=new Blob(recChunks,{type:rec.mimeType||mt});rec=null;clearInterval(recTimer);$('recBtn').textContent='เริ่มอัด';$('recSave').disabled=false;$('recMsg').textContent='อัดเสร็จแล้ว กดฟังหรือบันทึกไฟล์ได้เลย';const ap=$('recPlay');try{ap.src=URL.createObjectURL(recBlob);ap.classList.remove('hide')}catch(e){}};
  rec.start(1000);recStart=Date.now();$('recBtn').textContent='หยุดอัด';$('recSave').disabled=true;$('recMsg').textContent='';recTimer=setInterval(()=>$('recT').textContent=mmss((Date.now()-recStart)/1000),500)};
 $('recSave').onclick=()=>{if(!recBlob)return;const ext=/mp4/.test(recBlob.type)?'m4a':'webm';saveFile('karaoke-'+new Date().toLocaleDateString('sv')+'.'+ext,recBlob,$('recMsg'))};
 
@@ -623,9 +644,24 @@ $('exp').onclick=async()=>{if(!trBuf||!vBuf)return;$('exp').disabled=true;if(pla
 /* ---------- boot ---------- */
 $('micBtn').onclick=()=>{micTried=true;startMic()};
 function setMon(on){$('monBtn').setAttribute('aria-pressed',on);if(monG)monG.gain.value=on?1:0}
-$('monBtn').onclick=()=>{const on=$('monBtn').getAttribute('aria-pressed')!=='true';setMon(on);
+let monTouched=false;
+$('monBtn').onclick=()=>{monTouched=true;const on=$('monBtn').getAttribute('aria-pressed')!=='true';setMon(on);
  const f=$('fbMsg');if(on&&$('outMode').value==='spk'){f.textContent='ฟังเสียงตัวเองผ่านลำโพงจะเกิดเสียงหวีดได้ง่าย ลดเสียงลงหรือใช้หูฟังแบบมีสาย';f.classList.remove('hide')}else if(!on)f.classList.add('hide')};
-$('outMode').onchange=()=>{if(micStream){stopMic();startMic()}else if($('outMode').value==='spk')setMon(false)};
+$('outMode').onchange=()=>{const m=$('outMode').value;saveDev();if(m==='spk')setMon(false);if(m==='pa'||m==='hp')setMon(true)};
+/* devices (saved per computer) */
+let DEV=LS.get('kp-dev',{in:'',ch:'mix',out:'',mode:'hp'});
+function saveDev(){DEV={in:$('inDev').value,ch:$('inCh').value,out:$('outDev').value,mode:$('outMode').value};LS.set('kp-dev',DEV)}
+async function fillDevices(){if(!navigator.mediaDevices?.enumerateDevices)return;let ds=[];try{ds=await navigator.mediaDevices.enumerateDevices()}catch(e){return}
+ const put=(sel,kind,cur)=>{const el=$(sel);const opts=ds.filter(d=>d.kind===kind&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');
+  el.textContent='';const o0=document.createElement('option');o0.value='';o0.textContent='ค่าเริ่มต้นของเครื่อง';el.appendChild(o0);
+  opts.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||(kind==='audioinput'?'ไมค์ ':'ลำโพง ')+(i+1);el.appendChild(o)});
+  el.value=opts.some(d=>d.deviceId===cur)?cur:''};
+ put('inDev','audioinput',DEV.in);if(window.AudioContext&&'setSinkId' in AudioContext.prototype){$('outDevL').classList.remove('hide');put('outDev','audiooutput',DEV.out)}}
+$('inDev').value=DEV.in;$('inCh').value=DEV.ch||'mix';$('outMode').value=DEV.mode||'hp';
+$('inDev').onchange=$('inCh').onchange=()=>{saveDev();if(micStream){stopMic();startMic()}};
+$('outDev').onchange=async()=>{saveDev();if(AC?.setSinkId){try{await AC.setSinkId($('outDev').value)}catch(e){$('lat').textContent='เปลี่ยนลำโพงไม่ได้ ลองเลือกใหม่หรือใช้ค่าเริ่มต้น'}}};
+navigator.mediaDevices?.addEventListener?.('devicechange',fillDevices);fillDevices();
+if(navigator.mediaDevices?.getDisplayMedia&&!/iPhone|iPad|iPod/.test(navigator.userAgent))$('recTabL').classList.remove('hide');
 function start(d){if(d&&d.P&&d.P.eq){P=d.P;curPreset=d.curPreset||''}syncUI();renderList();setQ();loadYtApi()}
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
