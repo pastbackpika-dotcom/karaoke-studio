@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>คาราโอเกะสตูดิโอ</title>
-<meta name="claude:search" content="Karaoke studio web app for singing along to YouTube karaoke videos or your own backing track. It runs the microphone through a pro vocal chain: noise gate, high-pass, 10-band parametric EQ with a draggable curve, de-esser, compressor, saturation, doubler, delay, reverb and limiter, with live level meters and Thai presets. A studio mode loads a recorded voice and a backing track, lines them up and exports the mixed song. Dark stage look with large touch controls.">
+<meta name="claude:search" content="Karaoke studio web app for searching and singing along to YouTube karaoke videos or your own backing track. It runs the microphone through a pro vocal chain: noise gate, high-pass, 10-band parametric EQ with a draggable curve, de-esser, compressor, saturation, doubler, delay, reverb and limiter, with live level meters and Thai presets. A studio mode loads a recorded voice and a backing track, lines them up and exports the mixed song. Dark stage look with large touch controls.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
@@ -48,6 +48,13 @@ button:disabled{opacity:.45;cursor:default}
 .list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .list li{display:flex;gap:8px;align-items:center;background:var(--pan2);border-radius:12px;padding:4px 4px 4px 12px}
 .list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;max-height:420px;overflow-y:auto}
+.res li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:var(--pan2);border-radius:12px;padding:6px;cursor:pointer;min-height:60px}
+.res img{width:96px;height:54px;object-fit:cover;border-radius:8px;background:#000}
+.res b{display:block;font-weight:500;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res small{color:var(--mut);font-size:13px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mut);min-height:36px}
+ol.steps{margin:8px 0;padding-left:22px;color:var(--mut);font-size:15px}
 .list li button{min-height:40px;padding:6px 12px}
 .meters{display:grid;gap:10px;margin:12px 0}
 .meter{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
@@ -115,10 +122,17 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     </div>
     <div class="alert hide" id="back"><b>เลือกเพลงได้แล้วหรือยัง</b> ถ้าคัดลอกลิงก์มาแล้ว แตะปุ่มนี้เพื่อเล่นในหน้านี้เลย<div class="row" style="margin-top:10px"><button class="pri" id="ytPaste2">วางลิงก์แล้วเล่น</button><button id="backX">ปิด</button></div></div>
     <div class="row" style="margin-top:10px">
-     <input type="search" id="q" placeholder="ชื่อเพลงที่อยากร้อง" autocomplete="off">
-     <a class="btn" id="qLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">ค้นคาราโอเกะใน YouTube</a>
+     <input type="search" id="q" placeholder="พิมพ์ชื่อเพลงหรือศิลปิน" autocomplete="off" enterkeyhint="search">
+     <button class="pri" id="qBtn">ค้นหา</button>
     </div>
-    <p class="note">ในแอป YouTube เลือกคลิป แตะ แชร์ แล้ว คัดลอกลิงก์ จากนั้นแตะ "◀ Safari" ที่มุมซ้ายบนของจอเพื่อกลับมาที่นี่ แล้วแตะ "วางลิงก์แล้วเล่น"</p>
+    <p class="note" id="qMsg"></p>
+    <ul class="res" id="res"></ul>
+    <details id="keyBox"><summary>ตั้งค่าการค้นหาในหน้านี้ (ทำครั้งเดียว)</summary>
+     <p class="note">การค้นเพลงในหน้านี้ใช้คีย์ YouTube Data API ของคุณเอง ฟรีวันละประมาณ 100 ครั้ง คีย์เก็บไว้ในเครื่องนี้เท่านั้น</p>
+     <ol class="steps"><li>เปิด console.cloud.google.com แล้วสร้างโปรเจกต์</li><li>ไปที่ APIs &amp; Services แล้วเปิดใช้ YouTube Data API v3</li><li>ไปที่ Credentials แล้วสร้าง API key</li><li>ในการตั้งค่าคีย์ จำกัดเว็บไซต์เป็น <span id="hostName"></span> และจำกัด API เป็น YouTube Data API v3</li><li>คัดลอกคีย์มาวางด้านล่าง</li></ol>
+     <div class="row"><input type="text" id="apiKey" placeholder="วาง API key" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="keySave">บันทึกคีย์</button></div>
+    </details>
+    <p class="note">หรือ <a id="qLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener" style="color:var(--spot)">ค้นในแอป YouTube</a> แล้วแตะ แชร์ คัดลอกลิงก์ แตะ "◀ Safari" ที่มุมซ้ายบนเพื่อกลับมา แล้วแตะ "วางลิงก์แล้วเล่น"</p>
     <div class="row" style="margin-top:6px">
      <a class="btn hide" id="ytOpen" href="#" target="_blank" rel="noopener">เปิดคลิปนี้ใน YouTube</a>
      <button id="ytSave">เก็บเข้ารายการ</button>
@@ -155,7 +169,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     <button id="monBtn" aria-pressed="false">ฟังเสียงตัวเอง</button>
    </div>
    <label class="sl" style="display:block">ฟังเพลงผ่าน
-    <select id="outMode" style="width:100%;margin-top:4px"><option value="hp">หูฟังแบบมีสาย (เสียงดีสุด ดีเลย์น้อย)</option><option value="spk">ลำโพงเครื่องหรือหูฟังบลูทูธ (กันเสียงหวีด)</option></select></label>
+    <select id="outMode" style="width:100%;margin-top:4px"><option value="hp">หูฟังแบบมีสาย (เสียงดีสุด ดีเลย์น้อย)</option><option value="spk">ลำโพงเครื่องหรือหูฟังบลูทูธ (ปิดฟังเสียงตัวเองเพื่อกันหวีด)</option></select></label>
    <p class="note hide" id="fbMsg" style="color:var(--warn)"></p>
    <p class="note" id="lat">ใช้หูฟังแบบมีสาย เพื่อไม่ให้เสียงหอนและดีเลย์น้อย หูฟังบลูทูธจะทำให้เสียงช้ากว่าปากราว 0.1 ถึง 0.3 วินาที</p>
    <div class="meters">
@@ -171,6 +185,8 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     <span class="time" id="recT"></span>
    </div>
    <p class="note" id="recMsg"></p>
+   <audio id="recPlay" controls class="hide" style="width:100%;margin-top:6px"></audio>
+   <p class="note">หน้าเว็บอัดเสียงจากคลิป YouTube ไม่ได้ ไฟล์ที่อัดจะมีแค่เสียงร้อง ถ้าอยากได้ทั้งเพลง ใช้ไฟล์เพลงในแท็บ "ไฟล์เพลงของฉัน" หรือใช้การบันทึกหน้าจอของ iPhone ตอนร้อง</p>
   </div>
  </div>
 </section>
@@ -363,7 +379,7 @@ async function startMic(){ensureAC();
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
   const spk=$('outMode').value==='spk';if(spk)setMon(false);
-  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:spk,noiseSuppression:false,autoGainControl:false,latency:0,channelCount:1}});
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,latency:0,channelCount:1}});
   micSrc=AC.createMediaStreamSource(micStream);micSrc.connect(V.in);
   chip('chMic','on','ไมค์: เปิดอยู่');$('micBtn').textContent='ปิดไมค์';$('recBtn').disabled=!recDest||!window.MediaRecorder;
   const L=((AC.baseLatency||0)+(AC.outputLatency||0))*1000;
@@ -476,7 +492,7 @@ $('pDel').onclick=()=>{custom=custom.filter(c=>c.name!==curPreset);LS.set('kp-pr
 $('flat').onclick=()=>{P.eq=flatEq();curPreset='';live();commit();renderBand()};
 
 /* ---------- YouTube ---------- */
-let player=null,curId='';
+let player=null,curId='',curTitle='';
 const parseId=s=>{s=(s||'').trim();const m=s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);if(m)return m[1];return /^[A-Za-z0-9_-]{11}$/.test(s)?s:''};
 function loadYtApi(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';let done=false;
  const fail=()=>{if(done)return;done=true;ytOk=false;chip('chYt','off','YouTube: เปิดได้ในแอป YouTube');$('ytPh').textContent='หน้านี้ฝังวิดีโอไม่ได้ วางลิงก์แล้วกด "เล่น" ระบบจะให้ปุ่มเปิดคลิปใน YouTube';$('sandbox').classList.remove('hide')};
@@ -488,7 +504,7 @@ function playYt(id){curId=id;const url='https://www.youtube.com/watch?v='+id;$('
  $('ytPh').classList.add('hide');
  if(player&&player.loadVideoById){player.loadVideoById(id);return}
  player=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onReady:e=>{e.target.setVolume(+$('ytVol').value);e.target.playVideo()}}})}
-$('ytPlay').onclick=()=>{ensureAC();const id=parseId($('ytUrl').value);if(!id){$('ytPh').textContent='ลิงก์นี้ไม่ใช่คลิป YouTube ลองคัดลอกลิงก์จากปุ่มแชร์อีกครั้ง';$('ytPh').classList.remove('hide');return}playYt(id)};
+$('ytPlay').onclick=()=>{ensureAC();curTitle='';const id=parseId($('ytUrl').value);if(!id){$('ytPh').textContent='ลิงก์นี้ไม่ใช่คลิป YouTube ลองคัดลอกลิงก์จากปุ่มแชร์อีกครั้ง';$('ytPh').classList.remove('hide');return}playYt(id)};
 $('ytUrl').onkeydown=e=>{if(e.key==='Enter')$('ytPlay').click()};
 async function pasteAndPlay(){$('back').classList.add('hide');try{const t=await navigator.clipboard.readText();if(parseId(t)){$('ytUrl').value=t.trim();$('ytPlay').click();return}$('ytPh').textContent='ในคลิปบอร์ดยังไม่มีลิงก์ YouTube ลองคัดลอกลิงก์จากปุ่มแชร์อีกครั้ง';$('ytPh').classList.remove('hide')}catch(e){$('ytUrl').focus();$('ytPh').textContent='แตะค้างที่ช่องลิงก์ เลือก วาง แล้วกด เล่น';$('ytPh').classList.remove('hide')}}
 $('ytPaste').onclick=pasteAndPlay;$('ytPaste2').onclick=pasteAndPlay;$('backX').onclick=()=>$('back').classList.add('hide');
@@ -497,10 +513,29 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('ytVol').oninput=e=>{$('ytVolO').textContent=e.target.value;player?.setVolume?.(+e.target.value)};
 const setQ=()=>{$('qLink').href='https://www.youtube.com/results?search_query='+encodeURIComponent(($('q').value.trim()+' karaoke คาราโอเกะ').trim())};
 $('q').oninput=setQ;
+const decodeTxt=t=>new DOMParser().parseFromString(String(t),'text/html').documentElement.textContent;
+$('hostName').textContent=(location.host||'โดเมนของหน้านี้')+'/*';
+$('apiKey').value=LS.get('kp-key','');
+$('keySave').onclick=()=>{LS.set('kp-key',$('apiKey').value.trim());$('keyBox').open=false;if($('q').value.trim())search()};
+let lastRes=[];
+async function search(){const q=$('q').value.trim(),key=LS.get('kp-key','');if(!q){$('qMsg').textContent='พิมพ์ชื่อเพลงก่อน';return}
+ if(!key){$('keyBox').open=true;$('qMsg').textContent='ตั้งค่าคีย์ค้นหาครั้งแรกก่อน ทำตามขั้นตอนด้านล่าง';return}
+ $('qMsg').textContent='กำลังค้น…';$('res').innerHTML='';
+ try{const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&q='+encodeURIComponent(q+' karaoke คาราโอเกะ')+'&key='+encodeURIComponent(key);
+  const r=await fetch(u),j=await r.json();
+  if(!r.ok){const why=j?.error?.errors?.[0]?.reason||'';$('qMsg').textContent=why==='quotaExceeded'?'วันนี้ค้นครบโควตาแล้ว พรุ่งนี้ค้นได้ใหม่':'ค้นไม่สำเร็จ ตรวจคีย์และการจำกัดเว็บไซต์ในตั้งค่าคีย์';if(why!=='quotaExceeded')$('keyBox').open=true;return}
+  lastRes=(j.items||[]).map(it=>({id:it.id?.videoId,t:decodeTxt(it.snippet?.title||''),c:decodeTxt(it.snippet?.channelTitle||''),img:it.snippet?.thumbnails?.medium?.url||it.snippet?.thumbnails?.default?.url||''})).filter(x=>x.id&&/^[A-Za-z0-9_-]{11}$/.test(x.id));
+  $('qMsg').textContent=lastRes.length?'แตะเพลงเพื่อเล่น':'ไม่เจอเพลงนี้ ลองพิมพ์ชื่ออื่น';
+  const ul=$('res');lastRes.forEach((x,i)=>{const li=document.createElement('li');li.tabIndex=0;li.dataset.i=i;const im=document.createElement('img');if(/^https:\/\//.test(x.img))im.src=x.img;im.alt='';im.loading='lazy';const d=document.createElement('div');const b=document.createElement('b');b.textContent=x.t;const sm=document.createElement('small');sm.textContent=x.c;d.append(b,sm);li.append(im,d);ul.appendChild(li)})
+ }catch(e){$('qMsg').textContent='ค้นไม่ได้ในหน้านี้ ลองเปิดหน้าเว็บของคุณใน Safari'}}
+$('qBtn').onclick=()=>{ensureAC();search()};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur();search()}});
+const pickRes=e=>{const li=e.target.closest('li');if(!li)return;const x=lastRes[+li.dataset.i];if(!x)return;ensureAC();$('ytUrl').value=x.id;curTitle=x.t;playYt(x.id);$('stage').scrollIntoView({behavior:'smooth',block:'start'})};
+$('res').onclick=pickRes;$('res').onkeydown=e=>{if(e.key==='Enter')pickRes(e)};
 let plist=LS.get('kp-list',[]);
 function renderList(){$('plist').innerHTML=plist.map((p,i)=>`<li><span>${esc(p.t)}</span><button data-a="p" data-i="${i}">เล่น</button><button data-a="d" data-i="${i}" aria-label="ลบ">ลบ</button></li>`).join('');$('plEmpty').classList.toggle('hide',plist.length>0)}
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.dataset.a==='p'){ensureAC();$('ytUrl').value=plist[i].id;playYt(plist[i].id)}else{plist.splice(i,1);LS.set('kp-list',plist);renderList()}};
-$('ytSave').onclick=()=>{const id=curId||parseId($('ytUrl').value);if(!id)return;let t=$('q').value.trim();try{t=player?.getVideoData?.().title||t}catch(e){}t=t||('คลิป '+id);plist=plist.filter(p=>p.id!==id);plist.unshift({id,t});LS.set('kp-list',plist);renderList()};
+$('ytSave').onclick=()=>{const id=curId||parseId($('ytUrl').value);if(!id)return;let t=curTitle||$('q').value.trim();try{t=player?.getVideoData?.().title||t}catch(e){}t=t||('คลิป '+id);plist=plist.filter(p=>p.id!==id);plist.unshift({id,t});LS.set('kp-list',plist);renderList()};
 
 /* tabs */
 function tab(f){$('tabYt').setAttribute('aria-pressed',!f);$('tabFile').setAttribute('aria-pressed',f);$('paneYt').classList.toggle('hide',f);$('paneFile').classList.toggle('hide',!f)}
@@ -556,7 +591,7 @@ $('recBtn').onclick=()=>{if(rec){rec.stop();return}
  const types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported?.(t))||'';
  try{rec=new MediaRecorder(recDest.stream,mt?{mimeType:mt,audioBitsPerSecond:192000}:undefined)}catch(e){$('recMsg').textContent='เครื่องนี้อัดเสียงไม่ได้';rec=null;return}
  recChunks=[];rec.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
- rec.onstop=()=>{recBlob=new Blob(recChunks,{type:rec.mimeType||mt});rec=null;clearInterval(recTimer);$('recBtn').textContent='เริ่มอัด';$('recSave').disabled=false;$('recMsg').textContent='อัดเสร็จแล้ว กดบันทึกไฟล์ได้เลย'};
+ rec.onstop=()=>{recBlob=new Blob(recChunks,{type:rec.mimeType||mt});rec=null;clearInterval(recTimer);$('recBtn').textContent='เริ่มอัด';$('recSave').disabled=false;$('recMsg').textContent='อัดเสร็จแล้ว กดฟังหรือบันทึกไฟล์ได้เลย';const ap=$('recPlay');try{ap.src=URL.createObjectURL(recBlob);ap.classList.remove('hide')}catch(e){}};
  rec.start(1000);recStart=Date.now();$('recBtn').textContent='หยุดอัด';$('recSave').disabled=true;$('recMsg').textContent='';recTimer=setInterval(()=>$('recT').textContent=mmss((Date.now()-recStart)/1000),500)};
 $('recSave').onclick=()=>{if(!recBlob)return;const ext=/mp4/.test(recBlob.type)?'m4a':'webm';saveFile('karaoke-'+new Date().toLocaleDateString('sv')+'.'+ext,recBlob,$('recMsg'))};
 
