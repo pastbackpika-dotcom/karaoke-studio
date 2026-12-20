@@ -89,6 +89,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
 </style>
 </head>
 <body>
+<!--KP-->
 <header class="band">
  <div class="wrap">
   <div class="top">
@@ -97,6 +98,9 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     <p class="note">เปิดเพลงจาก YouTube หรือไฟล์ของคุณ แล้วแต่งเสียงร้องให้เหมือนนักร้องอาชีพ</p>
    </div>
    <div class="chips">
+    <span class="chip hide" id="chAcct"><i></i><span id="acctTxt"></span></span>
+    <a class="chip hide" id="lnAdmin" href="/admin" style="color:var(--spot)">แอดมิน</a>
+    <a class="chip hide" id="lnOut" href="/logout" style="color:var(--spot)">ออกจากระบบ</a>
     <span class="chip" id="chMic"><i></i>ไมค์: ยังไม่เปิด</span>
     <span class="chip" id="chYt"><i></i>YouTube: กำลังตรวจ</span>
    </div>
@@ -531,7 +535,9 @@ $('hostName').textContent=(location.host||'โดเมนของหน้า�
 $('apiKey').value=LS.get('kp-key','');
 $('keySave').onclick=()=>{LS.set('kp-key',$('apiKey').value.trim());$('keyBox').open=false;if($('q').value.trim())search()};
 let lastRes=[];
+const KP=window.KP||null;
 async function search(){const q=$('q').value.trim(),key=LS.get('kp-key','');if(!q){$('qMsg').textContent='พิมพ์ชื่อเพลงก่อน';return}
+ if(KP)return searchServer(q);
  if(!key){$('keyBox').open=true;$('qMsg').textContent='ตั้งค่าคีย์ค้นหาครั้งแรกก่อน ทำตามขั้นตอนด้านล่าง';return}
  $('qMsg').textContent='กำลังค้น…';$('res').innerHTML='';
  try{const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&q='+encodeURIComponent(q+' karaoke คาราโอเกะ')+'&key='+encodeURIComponent(key);
@@ -541,6 +547,24 @@ async function search(){const q=$('q').value.trim(),key=LS.get('kp-key','');if(!
   $('qMsg').textContent=lastRes.length?'แตะเพลงเพื่อเล่น':'ไม่เจอเพลงนี้ ลองพิมพ์ชื่ออื่น';
   const ul=$('res');lastRes.forEach((x,i)=>{const li=document.createElement('li');li.tabIndex=0;li.dataset.i=i;const im=document.createElement('img');if(/^https:\/\//.test(x.img))im.src=x.img;im.alt='';im.loading='lazy';const d=document.createElement('div');const b=document.createElement('b');b.textContent=x.t;const sm=document.createElement('small');sm.textContent=x.c;d.append(b,sm);li.append(im,d);ul.appendChild(li)})
  }catch(e){$('qMsg').textContent='ค้นไม่ได้ในหน้านี้ ลองเปิดหน้าเว็บของคุณใน Safari'}}
+function showRes(){const ul=$('res');ul.textContent='';$('qMsg').textContent=lastRes.length?'แตะเพลงเพื่อเล่น':'ไม่เจอเพลงนี้ ลองพิมพ์ชื่ออื่น';
+ lastRes.forEach((x,i)=>{const li=document.createElement('li');li.tabIndex=0;li.dataset.i=i;const im=document.createElement('img');if(/^https:\/\//.test(x.img))im.src=x.img;im.alt='';im.loading='lazy';const d=document.createElement('div');const b=document.createElement('b');b.textContent=x.t;const sm=document.createElement('small');sm.textContent=x.c;d.append(b,sm);li.append(im,d);ul.appendChild(li)})}
+async function searchServer(q){$('qMsg').textContent='กำลังค้น…';$('res').textContent='';
+ try{const r=await fetch('/api/search?q='+encodeURIComponent(q),{credentials:'same-origin'});const j=await r.json().catch(()=>({}));
+  if(r.status===403){lockOut('expired');return}
+  if(!r.ok||j.error){$('qMsg').textContent=j.error==='quotaExceeded'?'วันนี้ระบบค้นครบโควตาแล้ว พรุ่งนี้ค้นได้ใหม่':'ค้นไม่สำเร็จ ลองใหม่อีกครั้ง';return}
+  lastRes=(j.items||[]).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id||''));showRes()}catch(e){$('qMsg').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'}}
+/* membership (only when served by the membership server) */
+function lockOut(reason){if($('lockBox'))return;const d=document.createElement('div');d.id='lockBox';d.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(10,2,5,.92);display:grid;place-items:center;padding:20px';
+ const c=document.createElement('div');c.className='card';c.style.maxWidth='420px';const h=document.createElement('h2');const p=document.createElement('p');
+ h.textContent=reason==='device'?'บัญชีนี้เปิดอยู่บนเครื่องอื่น':reason==='signed_out'?'ออกจากระบบแล้ว':'หมดสิทธิ์ใช้งาน';
+ p.textContent=reason==='device'?'บัญชีหนึ่งใช้พร้อมกันได้ตามจำนวนเครื่องที่กำหนด กดใช้ต่อที่เครื่องนี้ เครื่องที่ใช้นานที่สุดจะถูกออกแทน':reason==='signed_out'?'เข้าสู่ระบบใหม่เพื่อใช้ต่อ':'ช่วงทดลองใช้หรือสมาชิกหมดแล้ว';
+ const a=document.createElement('a');a.className='btn pri';a.href=reason==='signed_out'?'/':'/app';a.textContent=reason==='device'?'ใช้ต่อที่เครื่องนี้':reason==='signed_out'?'เข้าสู่ระบบ':'ดูรายละเอียด';
+ c.append(h,p,a);d.appendChild(c);document.body.appendChild(d);try{player?.pauseVideo?.()}catch(e){}if(micStream)stopMic();if(playing)playT()}
+function acctText(k){const d=k.until?new Date(k.until).toLocaleDateString('th-TH',{dateStyle:'medium'}):'';return k.kind==='trial'?'ทดลองใช้ถึง '+d:k.kind==='paid'?'สมาชิกถึง '+d:k.kind==='admin'?'แอดมิน':'ใช้ฟรีช่วงเปิดตัว'}
+if(KP){$('keyBox').classList.add('hide');$('chAcct').classList.remove('hide');$('chAcct').classList.add('on');$('acctTxt').textContent=acctText(KP);$('lnOut').classList.remove('hide');if(KP.admin)$('lnAdmin').classList.remove('hide');
+ const beat=async()=>{try{const r=await fetch('/api/heartbeat',{method:'POST',credentials:'same-origin'});const j=await r.json().catch(()=>({}));if(!j.ok)lockOut(j.reason||'signed_out');else $('acctTxt').textContent=acctText(j)}catch(e){}};
+ setInterval(beat,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat()})}
 $('qBtn').onclick=()=>{ensureAC();search()};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur();search()}});
 const pickRes=e=>{const li=e.target.closest('li');if(!li)return;const x=lastRes[+li.dataset.i];if(!x)return;ensureAC();$('ytUrl').value=x.id;curTitle=x.t;playYt(x.id);$('stage').scrollIntoView({behavior:'smooth',block:'start'})};
