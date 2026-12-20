@@ -111,12 +111,14 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
     <div class="row" style="margin-top:12px">
      <input type="text" id="ytUrl" placeholder="วางลิงก์ YouTube หรือรหัสคลิป" autocomplete="off">
      <button class="pri" id="ytPlay">เล่น</button>
+     <button id="ytPaste">วางลิงก์แล้วเล่น</button>
     </div>
+    <div class="alert hide" id="back"><b>เลือกเพลงได้แล้วหรือยัง</b> ถ้าคัดลอกลิงก์มาแล้ว แตะปุ่มนี้เพื่อเล่นในหน้านี้เลย<div class="row" style="margin-top:10px"><button class="pri" id="ytPaste2">วางลิงก์แล้วเล่น</button><button id="backX">ปิด</button></div></div>
     <div class="row" style="margin-top:10px">
      <input type="search" id="q" placeholder="ชื่อเพลงที่อยากร้อง" autocomplete="off">
      <a class="btn" id="qLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">ค้นคาราโอเกะใน YouTube</a>
     </div>
-    <p class="note">ค้นแล้วกดแชร์คลิป เลือกคัดลอกลิงก์ แล้ววางในช่องด้านบน</p>
+    <p class="note">ในแอป YouTube เลือกคลิป แตะ แชร์ แล้ว คัดลอกลิงก์ จากนั้นแตะ "◀ Safari" ที่มุมซ้ายบนของจอเพื่อกลับมาที่นี่ แล้วแตะ "วางลิงก์แล้วเล่น"</p>
     <div class="row" style="margin-top:6px">
      <a class="btn hide" id="ytOpen" href="#" target="_blank" rel="noopener">เปิดคลิปนี้ใน YouTube</a>
      <button id="ytSave">เก็บเข้ารายการ</button>
@@ -150,8 +152,11 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
    <h2>ไมค์</h2>
    <div class="row" style="margin-top:12px">
     <button class="pri" id="micBtn">เปิดไมค์</button>
-    <button id="monBtn" aria-pressed="true">ฟังเสียงตัวเอง</button>
+    <button id="monBtn" aria-pressed="false">ฟังเสียงตัวเอง</button>
    </div>
+   <label class="sl" style="display:block">ฟังเพลงผ่าน
+    <select id="outMode" style="width:100%;margin-top:4px"><option value="hp">หูฟังแบบมีสาย (เสียงดีสุด ดีเลย์น้อย)</option><option value="spk">ลำโพงเครื่องหรือหูฟังบลูทูธ (กันเสียงหวีด)</option></select></label>
+   <p class="note hide" id="fbMsg" style="color:var(--warn)"></p>
    <p class="note" id="lat">ใช้หูฟังแบบมีสาย เพื่อไม่ให้เสียงหอนและดีเลย์น้อย หูฟังบลูทูธจะทำให้เสียงช้ากว่าปากราว 0.1 ถึง 0.3 วินาที</p>
    <div class="meters">
     <div class="meter"><span>เข้า</span><div class="mbar"><b id="mIn"></b><s id="pIn"></s></div><span id="vIn">-∞</span></div>
@@ -221,9 +226,10 @@ input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc
 
 <section class="band">
  <div class="wrap help">
-  <p><b>เริ่มร้องสด</b> เสียบหูฟังแบบมีสาย กดเปิดไมค์แล้วอนุญาตให้ใช้ไมค์ เลือกพรีเซ็ต แล้วเปิดเพลงจาก YouTube หรือไฟล์ของคุณ</p>
+  <p><b>เริ่มร้องสด</b> เลือกว่าฟังเพลงผ่านหูฟังหรือลำโพง กดเปิดไมค์แล้วอนุญาตให้ใช้ไมค์ เลือกพรีเซ็ต แล้วเปิดเพลงจาก YouTube หรือไฟล์ของคุณ</p>
   <p><b>EQ กับเอฟเฟกต์มีผลกับอะไร</b> ทุกอย่างแต่งเสียงร้องจากไมค์ เสียงคลิป YouTube ปรับได้แค่ความดัง ส่วนเพลงจากไฟล์ปรับ EQ และตัดเสียงร้องต้นฉบับได้</p>
   <p><b>เคล็ดลับให้เสียงเหมือนนักร้อง</b> ตั้งเกนให้มิเตอร์เข้าแตะช่วงเหลืองตอนร้องดังสุด คอมเพรสให้ลดเสียงราว 3 ถึง 6 dB เพิ่มย่าน 3 ถึง 5 kHz ให้เสียงชัด ตัดย่าน 200 ถึง 400 Hz ถ้าเสียงอู้ แล้วใส่รีเวิร์บพอให้รู้สึกว่าอยู่ในห้อง</p>
+  <p><b>มีเสียงหวีด</b> เกิดจากไมค์รับเสียงจากลำโพงวนกลับเข้าไป เลือก "ลำโพงเครื่องหรือหูฟังบลูทูธ" แล้วปิด "ฟังเสียงตัวเอง" ไฟล์ที่อัดยังได้เสียงร้องที่แต่งแล้วครบ หน้านี้จะปิดการฟังเสียงตัวเองและกรองความถี่ที่หวีดให้เองเมื่อตรวจพบ</p>
   <p><b>ไม่มีเสียงออก</b> ตรวจว่าเปิด "ฟังเสียงตัวเอง" และสวิตช์เงียบของเครื่องไม่ได้เปิดอยู่ บน iPhone เสียงจะดังเมื่อแตะปุ่มในหน้านี้ก่อน</p>
  </div>
 </section>
@@ -292,6 +298,7 @@ function makeChain(ctx){
  n.dblW=C();n.d1=ctx.createDelay(0.1);n.d2=ctx.createDelay(0.1);n.d1.delayTime.value=0.012;n.d2.delayTime.value=0.019;
  n.p1=ctx.createStereoPanner?ctx.createStereoPanner():C();n.p2=ctx.createStereoPanner?ctx.createStereoPanner():C();if(n.p1.pan){n.p1.pan.value=-0.7;n.p2.pan.value=0.7}
  n.l1=ctx.createOscillator();n.l2=ctx.createOscillator();n.l1.frequency.value=0.33;n.l2.frequency.value=0.47;n.lg1=C();n.lg2=C();
+ n.notch=[0,1,2].map(()=>B('notch',20000,30));n.fbA=ctx.createAnalyser();n.fbA.fftSize=2048;n.fbA.smoothingTimeConstant=0.5;
  n.outG=C();n.lim=ctx.createDynamicsCompressor();n.lim.threshold.value=-1;n.lim.knee.value=0;n.lim.ratio.value=20;n.lim.attack.value=0.001;n.lim.release.value=0.08;
  n.out=C();n.outA=ctx.createAnalyser();n.outA.fftSize=1024;
  // wiring
@@ -306,7 +313,7 @@ function makeChain(ctx){
  n.dlW.connect(n.conv);
  n.bus.connect(n.d1);n.bus.connect(n.d2);n.d1.connect(n.p1);n.d2.connect(n.p2);n.p1.connect(n.dblW);n.p2.connect(n.dblW);n.dblW.connect(n.mix);
  n.l1.connect(n.lg1);n.lg1.connect(n.d1.delayTime);n.l2.connect(n.lg2);n.lg2.connect(n.d2.delayTime);n.l1.start();n.l2.start();
- n.mix.connect(n.outG);n.outG.connect(n.lim);n.lim.connect(n.out);n.out.connect(n.outA);
+ n.mix.connect(n.notch[0]);n.notch[0].connect(n.notch[1]);n.notch[1].connect(n.notch[2]);n.notch[2].connect(n.outG);n.out.connect(n.fbA);n.outG.connect(n.lim);n.lim.connect(n.out);n.out.connect(n.outA);
  n.revKey='';n.drive=-1;
  return n}
 function setV(ctx,param,v){if(!isFinite(v))return;if(ctx instanceof (window.OfflineAudioContext||Object)||ctx.state!=='running')param.value=v;else param.setTargetAtTime(v,ctx.currentTime,0.02)}
@@ -355,7 +362,8 @@ async function startMic(){ensureAC();
  if(micStream){stopMic();return}
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
-  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,latency:0,channelCount:1}});
+  const spk=$('outMode').value==='spk';if(spk)setMon(false);
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:spk,noiseSuppression:false,autoGainControl:false,latency:0,channelCount:1}});
   micSrc=AC.createMediaStreamSource(micStream);micSrc.connect(V.in);
   chip('chMic','on','ไมค์: เปิดอยู่');$('micBtn').textContent='ปิดไมค์';$('recBtn').disabled=!recDest||!window.MediaRecorder;
   const L=((AC.baseLatency||0)+(AC.outputLatency||0))*1000;
@@ -382,7 +390,18 @@ function loop(){requestAnimationFrame(loop);if(!V)return;const now=performance.n
  $('mIn').style.clipPath=`inset(0 ${100-pct(a.rms)}% 0 0)`;$('pIn').style.left=pct(pkIn)+'%';$('vIn').textContent=a.pk>-89?Math.round(a.pk):'-∞';
  $('mOut').style.clipPath=`inset(0 ${100-pct(o.rms)}% 0 0)`;$('pOut').style.left=pct(pkOut)+'%';$('vOut').textContent=o.pk>-89?Math.round(o.pk):'-∞';
  const gr=-(V.comp.reduction?.value??V.comp.reduction??0);$('mGr').style.width=Math.min(100,gr/20*100)+'%';$('vGr').textContent=gr>0.5?'-'+gr.toFixed(0):'0';
+ if(micStream)fbGuard();
  tick()}
+
+/* feedback guard: a loud narrow tone that holds = howl */
+let fbBuf=null,fbCount=0,fbFreq=0,fbIdx=0;
+function fbGuard(){const an=V.fbA;if(!fbBuf)fbBuf=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(fbBuf);
+ const hz=AC.sampleRate/an.fftSize,lo=Math.floor(150/hz),hi=Math.min(fbBuf.length-25,Math.floor(10000/hz));let mi=lo,mv=-200;
+ for(let i=lo;i<hi;i++)if(fbBuf[i]>mv){mv=fbBuf[i];mi=i}
+ let sum=0,c=0;for(let i=mi-24;i<=mi+24;i++){if(Math.abs(i-mi)>3&&i>0){sum+=fbBuf[i];c++}}const avg=sum/c;
+ const f=mi*hz;if(mv>-38&&mv-avg>24&&(!fbFreq||Math.abs(f-fbFreq)<hz*3)){fbFreq=f;fbCount++}else{fbCount=Math.max(0,fbCount-2);if(!fbCount)fbFreq=0}
+ if(fbCount>14){fbCount=0;const n=V.notch[fbIdx++%3];n.frequency.setValueAtTime(fbFreq,AC.currentTime);setMon(false);
+  const m=$('fbMsg');m.textContent='เจอเสียงหวีดที่ประมาณ '+Math.round(fbFreq)+' Hz ปิดการฟังเสียงตัวเองและกรองความถี่นั้นให้แล้ว ถ้าใช้ลำโพง เลือก "ลำโพงเครื่องหรือหูฟังบลูทูธ" ด้านบน';m.classList.remove('hide');fbFreq=0}}
 
 /* ---------- UI: EQ canvas ---------- */
 const cv=$('eq'),cx=cv.getContext('2d');let sel=6,drag=false;
@@ -471,6 +490,10 @@ function playYt(id){curId=id;const url='https://www.youtube.com/watch?v='+id;$('
  player=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onReady:e=>{e.target.setVolume(+$('ytVol').value);e.target.playVideo()}}})}
 $('ytPlay').onclick=()=>{ensureAC();const id=parseId($('ytUrl').value);if(!id){$('ytPh').textContent='ลิงก์นี้ไม่ใช่คลิป YouTube ลองคัดลอกลิงก์จากปุ่มแชร์อีกครั้ง';$('ytPh').classList.remove('hide');return}playYt(id)};
 $('ytUrl').onkeydown=e=>{if(e.key==='Enter')$('ytPlay').click()};
+async function pasteAndPlay(){$('back').classList.add('hide');try{const t=await navigator.clipboard.readText();if(parseId(t)){$('ytUrl').value=t.trim();$('ytPlay').click();return}$('ytPh').textContent='ในคลิปบอร์ดยังไม่มีลิงก์ YouTube ลองคัดลอกลิงก์จากปุ่มแชร์อีกครั้ง';$('ytPh').classList.remove('hide')}catch(e){$('ytUrl').focus();$('ytPh').textContent='แตะค้างที่ช่องลิงก์ เลือก วาง แล้วกด เล่น';$('ytPh').classList.remove('hide')}}
+$('ytPaste').onclick=pasteAndPlay;$('ytPaste2').onclick=pasteAndPlay;$('backX').onclick=()=>$('back').classList.add('hide');
+let wentYt=false;$('qLink').addEventListener('click',()=>{wentYt=true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wentYt){wentYt=false;$('back').classList.remove('hide');$('back').scrollIntoView({block:'center'})}});
 $('ytVol').oninput=e=>{$('ytVolO').textContent=e.target.value;player?.setVolume?.(+e.target.value)};
 const setQ=()=>{$('qLink').href='https://www.youtube.com/results?search_query='+encodeURIComponent(($('q').value.trim()+' karaoke คาราโอเกะ').trim())};
 $('q').oninput=setQ;
@@ -564,7 +587,10 @@ $('exp').onclick=async()=>{if(!trBuf||!vBuf)return;$('exp').disabled=true;if(pla
 
 /* ---------- boot ---------- */
 $('micBtn').onclick=()=>{micTried=true;startMic()};
-$('monBtn').onclick=()=>{const on=$('monBtn').getAttribute('aria-pressed')!=='true';$('monBtn').setAttribute('aria-pressed',on);if(monG)monG.gain.value=on?1:0};
+function setMon(on){$('monBtn').setAttribute('aria-pressed',on);if(monG)monG.gain.value=on?1:0}
+$('monBtn').onclick=()=>{const on=$('monBtn').getAttribute('aria-pressed')!=='true';setMon(on);
+ const f=$('fbMsg');if(on&&$('outMode').value==='spk'){f.textContent='ฟังเสียงตัวเองผ่านลำโพงจะเกิดเสียงหวีดได้ง่าย ลดเสียงลงหรือใช้หูฟังแบบมีสาย';f.classList.remove('hide')}else if(!on)f.classList.add('hide')};
+$('outMode').onchange=()=>{if(micStream){stopMic();startMic()}else if($('outMode').value==='spk')setMon(false)};
 function start(d){if(d&&d.P&&d.P.eq){P=d.P;curPreset=d.curPreset||''}syncUI();renderList();setQ();loadYtApi()}
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
